@@ -287,17 +287,17 @@
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700">From Date</label>
                                         <div class="relative cursor-pointer mt-0.5" onclick="openUsDatePicker('ref1_from')">
-                                            <input type="text" id="ref1_from_display" readonly placeholder="MM/DD/YYYY" aria-label="Reference 1 From Date (MM/DD/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
+                                            <input type="text" id="ref1_from_display" readonly placeholder="MM/YYYY" aria-label="Reference 1 From Date (MM/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
                                             <i class="fa-solid fa-calendar-days absolute right-2 top-1.5 text-slate-400 pointer-events-none"></i>
-                                            <input type="date" id="ref1_from" aria-label="Choose Reference 1 From Date" onchange="syncUsDateDisplay('ref1_from')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+                                            <input type="month" id="ref1_from" aria-label="Choose Reference 1 From Date" onchange="syncUsMonthDisplay('ref1_from')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
                                         </div>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700">To Date</label>
                                         <div class="relative cursor-pointer mt-0.5" onclick="openUsDatePicker('ref1_to')">
-                                            <input type="text" id="ref1_to_display" readonly placeholder="MM/DD/YYYY" aria-label="Reference 1 To Date (MM/DD/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
+                                            <input type="text" id="ref1_to_display" readonly placeholder="MM/YYYY" aria-label="Reference 1 To Date (MM/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
                                             <i class="fa-solid fa-calendar-days absolute right-2 top-1.5 text-slate-400 pointer-events-none"></i>
-                                            <input type="date" id="ref1_to" aria-label="Choose Reference 1 To Date" onchange="syncUsDateDisplay('ref1_to')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+                                            <input type="month" id="ref1_to" aria-label="Choose Reference 1 To Date" onchange="syncUsMonthDisplay('ref1_to')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
                                         </div>
                                     </div>
                                 </div>
@@ -329,17 +329,17 @@
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700">From Date</label>
                                         <div class="relative cursor-pointer mt-0.5" onclick="openUsDatePicker('ref2_from')">
-                                            <input type="text" id="ref2_from_display" readonly placeholder="MM/DD/YYYY" aria-label="Reference 2 From Date (MM/DD/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
+                                            <input type="text" id="ref2_from_display" readonly placeholder="MM/YYYY" aria-label="Reference 2 From Date (MM/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
                                             <i class="fa-solid fa-calendar-days absolute right-2 top-1.5 text-slate-400 pointer-events-none"></i>
-                                            <input type="date" id="ref2_from" aria-label="Choose Reference 2 From Date" onchange="syncUsDateDisplay('ref2_from')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+                                            <input type="month" id="ref2_from" aria-label="Choose Reference 2 From Date" onchange="syncUsMonthDisplay('ref2_from')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
                                         </div>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-medium text-slate-700">To Date</label>
                                         <div class="relative cursor-pointer mt-0.5" onclick="openUsDatePicker('ref2_to')">
-                                            <input type="text" id="ref2_to_display" readonly placeholder="MM/DD/YYYY" aria-label="Reference 2 To Date (MM/DD/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
+                                            <input type="text" id="ref2_to_display" readonly placeholder="MM/YYYY" aria-label="Reference 2 To Date (MM/YYYY)" class="w-full text-xs p-1 border rounded bg-white cursor-pointer">
                                             <i class="fa-solid fa-calendar-days absolute right-2 top-1.5 text-slate-400 pointer-events-none"></i>
-                                            <input type="date" id="ref2_to" aria-label="Choose Reference 2 To Date" onchange="syncUsDateDisplay('ref2_to')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
+                                            <input type="month" id="ref2_to" aria-label="Choose Reference 2 To Date" onchange="syncUsMonthDisplay('ref2_to')" class="absolute inset-0 w-full h-full opacity-0 pointer-events-none">
                                         </div>
                                     </div>
                                 </div>
@@ -1469,6 +1469,15 @@
             display.value = m ? `${m[2]}/${m[3]}/${m[1]}` : '';
         }
 
+        // Keep reference month pickers while displaying a consistent MM/YYYY value.
+        function syncUsMonthDisplay(fieldId) {
+            const picker = document.getElementById(fieldId);
+            const display = document.getElementById(fieldId + '_display');
+            if (!picker || !display) return;
+            const m = /^(\\d{4})-(\\d{2})$/.exec(picker.value || '');
+            display.value = m ? `${m[2]}/${m[1]}` : '';
+        }
+
         // Native date/month inputs provide browser calendar pickers and ISO values.
         function parseUsDate(value) {
             const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((value || '').trim());
@@ -1524,10 +1533,10 @@
             const ref1ToValue = document.getElementById('ref1_to').value.trim();
             const ref2FromValue = document.getElementById('ref2_from').value.trim();
             const ref2ToValue = document.getElementById('ref2_to').value.trim();
-            const ref1FromIso = ref1FromValue ? parseUsDate(ref1FromValue) : null;
-            const ref1ToIso = ref1ToValue ? parseUsDate(ref1ToValue) : null;
-            const ref2FromIso = ref2FromValue ? parseUsDate(ref2FromValue) : null;
-            const ref2ToIso = ref2ToValue ? parseUsDate(ref2ToValue) : null;
+            const ref1FromIso = ref1FromValue ? parseUsMonth(ref1FromValue) : null;
+            const ref1ToIso = ref1ToValue ? parseUsMonth(ref1ToValue) : null;
+            const ref2FromIso = ref2FromValue ? parseUsMonth(ref2FromValue) : null;
+            const ref2ToIso = ref2ToValue ? parseUsMonth(ref2ToValue) : null;
 
             if (!dobIso || !submissionDateIso) {
                 showToast('Enter valid dates in MM/DD/YYYY format.', 'error');
@@ -1535,7 +1544,7 @@
             }
             if ((ref1FromValue && !ref1FromIso) || (ref1ToValue && !ref1ToIso) ||
                 (ref2FromValue && !ref2FromIso) || (ref2ToValue && !ref2ToIso)) {
-                showToast('Enter any reference dates you provide in MM/DD/YYYY format, or leave them blank.', 'error');
+                showToast('Enter any reference dates you provide in MM/YYYY format, or leave them blank.', 'error');
                 return;
             }
 
