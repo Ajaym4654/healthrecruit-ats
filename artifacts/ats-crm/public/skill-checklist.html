@@ -195,7 +195,11 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth (MM/DD/YYYY) *</label>
-                                <input type="date" id="cand_dob" required class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-nova-600 outline-none">
+                                <div class="relative">
+                                    <input type="text" id="cand_dob_display" readonly placeholder="MM/DD/YYYY" aria-label="Date of Birth (MM/DD/YYYY)" class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-nova-600 outline-none">
+                                    <i class="fa-solid fa-calendar-days absolute right-3 top-2.5 text-slate-400 pointer-events-none"></i>
+                                    <input type="date" id="cand_dob" required aria-label="Choose Date of Birth" onchange="syncUsDateDisplay('cand_dob')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
@@ -344,7 +348,11 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Submission Date *</label>
-                                <input type="date" id="cand_date" required class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                                <div class="relative">
+                                    <input type="text" id="cand_date_display" readonly placeholder="MM/DD/YYYY" aria-label="Submission Date (MM/DD/YYYY)" class="w-full px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-nova-600 outline-none">
+                                    <i class="fa-solid fa-calendar-days absolute right-3 top-2.5 text-slate-400 pointer-events-none"></i>
+                                    <input type="date" id="cand_date" required aria-label="Choose Submission Date" onchange="syncUsDateDisplay('cand_date')" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -1423,6 +1431,15 @@
                     starEl.className = i <= stars ? "fa-solid fa-star text-amber-400" : "fa-solid fa-star text-slate-300";
                 }
             }
+        }
+
+        // Keep the native calendar picker, but show selected dates in fixed US MM/DD/YYYY format.
+        function syncUsDateDisplay(fieldId) {
+            const picker = document.getElementById(fieldId);
+            const display = document.getElementById(fieldId + '_display');
+            if (!picker || !display) return;
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(picker.value || '');
+            display.value = m ? `${m[2]}/${m[3]}/${m[1]}` : '';
         }
 
         // Native date/month inputs provide browser calendar pickers and ISO values.
