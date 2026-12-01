@@ -137,7 +137,7 @@
                 <!-- Search Box -->
                 <div class="relative w-full md:w-96">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-                    <input type="text" id="jobSearchInput" name="skill-checklist-position-search" autocomplete="off" autocorrect="off" spellcheck="false" onkeyup="filterJobs()" placeholder="Search position (e.g., ICU, Surgical Tech, ER)..." class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-nova-600 outline-none">
+                    <input type="text" id="jobSearchInput" name="job-position-filter-field" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" onkeyup="filterJobs()" placeholder="Search position (e.g., ICU, Surgical Tech, ER)..." class="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-nova-600 outline-none">
                 </div>
 
                 <!-- Category Tabs -->
