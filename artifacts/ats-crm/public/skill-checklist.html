@@ -1441,6 +1441,48 @@
             return `${m[2]}-${m[1]}`;
         }
 
+        // Automatically insert slashes while users type or paste checklist dates.
+        function formatDateInput(input, format) {
+            const digitsBeforeCursor = input.value.slice(0, input.selectionStart || 0).replace(/\\D/g, '').length;
+            const digits = input.value.replace(/\\D/g, '').slice(0, format === 'date' ? 8 : 6);
+            let formatted = '';
+
+            if (format === 'date') {
+                if (digits.length > 0) formatted = digits.slice(0, 2);
+                if (digits.length > 2) formatted += '/' + digits.slice(2, 4);
+                else if (digits.length === 2) formatted += '/';
+                if (digits.length > 4) formatted += '/' + digits.slice(4, 8);
+                else if (digits.length === 4) formatted += '/';
+            } else {
+                formatted = digits.slice(0, 2);
+                if (digits.length >= 2) formatted += '/';
+                if (digits.length > 2) formatted += digits.slice(2, 6);
+            }
+
+            input.value = formatted;
+            let cursor = 0, counted = 0;
+            while (cursor < formatted.length && counted < digitsBeforeCursor) {
+                if (/\\d/.test(formatted[cursor])) counted++;
+                cursor++;
+            }
+            if (cursor < formatted.length && formatted[cursor] === '/') cursor++;
+            input.setSelectionRange(cursor, cursor);
+        }
+
+        [
+            ['cand_dob', 'date'],
+            ['cand_date', 'date'],
+            ['ref1_from', 'month'],
+            ['ref1_to', 'month'],
+            ['ref2_from', 'month'],
+            ['ref2_to', 'month']
+        ].forEach(([id, format]) => {
+            const input = document.getElementById(id);
+            if (input) {
+                input.addEventListener('input', () => formatDateInput(input, format));
+            }
+        });
+
         function formatUsDate(value) {
             if (!value) return 'N/A';
             const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
